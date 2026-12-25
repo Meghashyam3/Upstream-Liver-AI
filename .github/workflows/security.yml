@@ -45,7 +45,7 @@ jobs:
           name: synthetic-ui
           path: snapshots/*.png
           retention-days: 7
-      - uses: aquasecurity/setup-trivy@v0.2.4
+      - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
       - run: |
           for target in frontend backend; do
             docker build --target "$target" -t "upstream:$target" .
