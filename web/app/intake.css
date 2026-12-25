@@ -1,0 +1,284 @@
+.intake,
+.jobList {
+  --wash: #f1f9f7;
+  --advice: #805013;
+  --warn: #9c3329;
+  --paper: white;
+}
+.shell[data-theme="dark"] :is(.intake, .jobList) {
+  --wash: #172d30;
+  --paper: #101d25;
+  --advice: #ffd59c;
+  --warn: #ffb0a5;
+}
+.intake {
+  max-width: 1160px;
+}
+.intakeGrid,
+.intakePath,
+.studyFields {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+}
+.intakeGrid .card {
+  margin: 0 0 18px;
+  padding: clamp(16px, 2vw, 28px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.intakePath {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 22px;
+}
+.intakePath li,
+.intakePath span,
+.intake h2,
+.fileSummary,
+.folderPick,
+.confirmScan,
+.jobLine,
+.jobActions,
+.jobState {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.intakePath li {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 13px;
+}
+.intakePath span {
+  border: 1px solid var(--line);
+  width: 28px;
+  height: 28px;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.intakePath [aria-current] span {
+  background: #12695e;
+  color: white;
+}
+.intakePath [aria-current] {
+  color: var(--teal);
+}
+.intake h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+.intake .drop {
+  display: grid;
+  justify-items: center;
+  background: var(--wash);
+  padding: 30px 16px;
+  margin-bottom: 10px;
+}
+.intake .drop strong {
+  font-size: 16px;
+}
+.intake .drop svg {
+  color: var(--teal);
+}
+.intake .drop p,
+.jobPanel p {
+  margin: 5px 0;
+}
+.intake .drop.hovering,
+.intake .drop:hover {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px var(--teal);
+}
+.intake .folderPick {
+  position: relative;
+  width: fit-content;
+  color: var(--teal);
+  margin: 14px 0;
+  font-weight: 600;
+  max-width: 100%;
+}
+.intake .folderPick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  padding: 0;
+  cursor: pointer;
+}
+.folderPick:focus-within {
+  outline: 2px solid var(--teal);
+  outline-offset: 4px;
+}
+.fileSummary,
+.jobLine {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.fileSummary {
+  border-block: 1px solid var(--line);
+  padding-block: 8px;
+}
+.fileSummary b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.confirmScan {
+  align-items: flex-start;
+  cursor: pointer;
+}
+.confirmScan input {
+  margin-top: 3px;
+  flex-shrink: 0;
+  width: 16px !important;
+  height: 16px;
+}
+.intake .primary {
+  margin: 14px 0 0;
+  padding: 12px 20px;
+}
+.intake .link {
+  padding: 0;
+}
+.intake [role="alert"] {
+  color: var(--warn);
+  font-weight: 600;
+}
+.intake .advice,
+.jobList .advice {
+  color: var(--advice);
+  border-left: 3px solid #d59738;
+  padding-left: 10px;
+}
+.studyFields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.studyFields label {
+  margin-top: 0;
+}
+.scanSummary img {
+  border-radius: 12px;
+  width: 100%;
+  height: clamp(185px, 22vw, 290px);
+  object-fit: contain;
+  background: #060b0f;
+  margin: 16px auto;
+}
+.scanSummary dl div {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 13px;
+}
+.scanSummary dt,
+.jobTime,
+.jobList .steps li {
+  color: var(--muted);
+}
+.scanSummary dd {
+  font-weight: 600;
+}
+.jobList {
+  margin-top: 18px;
+}
+.jobPanel,
+.queueNote {
+  padding: 18px 20px;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow-wrap: anywhere;
+}
+.queueNote {
+  background: var(--wash);
+}
+.jobPanel.focused {
+  border-color: var(--teal);
+  box-shadow: inset 3px 0 var(--teal);
+}
+.jobState {
+  padding: 4px 10px;
+  border-radius: 16px;
+  background: var(--wash);
+  font-size: 12px;
+  font-weight: 650;
+  text-transform: capitalize;
+  color: var(--teal);
+}
+.jobState.failed {
+  color: var(--warn);
+}
+.jobState.cancelled {
+  color: var(--muted);
+}
+.jobList .jobStage {
+  font-size: 15px;
+  color: var(--ink);
+}
+.jobList .steps {
+  margin: 16px 0;
+}
+.jobList .steps li {
+  flex: 1 1 94px;
+  padding: 9px 4px;
+  border-color: var(--line);
+}
+.jobList .steps :is(.passed, [aria-current]) {
+  color: var(--teal);
+  border-color: var(--teal);
+}
+.jobActions {
+  flex-wrap: wrap;
+}
+.jobActions:not(:empty) {
+  margin-top: 14px;
+}
+@media (max-width: 960px) {
+  .intakeGrid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .intakeGrid > div,
+  .intakeGrid > aside {
+    display: contents;
+  }
+  .scanSummary {
+    order: 2;
+  }
+  .intakeGrid .upload:nth-child(2) {
+    order: 3;
+  }
+  .intakeGrid section:last-child:not(.upload) {
+    order: 5;
+  }
+  .intakeGrid .card[role="alert"] {
+    order: 4;
+  }
+}
+@media (max-width: 650px) {
+  .studyFields {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .intakePath {
+    gap: 8px;
+  }
+  .intakePath li {
+    font-size: 12px;
+  }
+  .jobPanel,
+  .queueNote {
+    padding: 12px;
+  }
+  .intake .primary {
+    width: 100%;
+  }
+  .jobList .steps li {
+    flex-basis: 78px;
+  }
+}

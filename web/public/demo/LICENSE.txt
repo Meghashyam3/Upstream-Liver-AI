@@ -1,0 +1,1 @@
+The geometric phantom in this demo is generated from mathematical shapes. It contains no patient records or third-party scan data. The generated phantom data is dedicated to the public domain under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). This dedication does not cover the application code or branding.

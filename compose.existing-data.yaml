@@ -1,0 +1,15 @@
+volumes:
+  postgres_data:
+    name: upstream-clinical_oncology_pgdata
+    external: true
+  object_data:
+    name: upstream-clinical-storage_oncology_objects
+    external: true
+
+services:
+  db:
+    ports:
+      - "127.0.0.1:55432:5432"
+  storage:
+    ports:
+      - "127.0.0.1:8333:8333"

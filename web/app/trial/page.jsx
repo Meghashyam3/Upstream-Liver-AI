@@ -1,0 +1,127 @@
+"use client";
+import { useEffect, useState } from "react";
+import Viewer from "../viewer";
+
+async function asset(name, signal) {
+  const response = await fetch(
+    "/portal/crlm-1072/" + name + (name === "info" ? ".json" : ".bin"),
+    {
+      signal,
+      credentials: "omit",
+      cache: "no-store",
+      redirect: "error",
+    },
+  );
+  if (!response.ok) throw Error("Example unavailable");
+  return name === "info"
+    ? response
+    : new Response(response.body.pipeThrough(new DecompressionStream("gzip")));
+}
+const demo = {
+  initialCandidate: 2,
+  credits: (
+    <details>
+      <summary>Scan credits and license</summary>
+      <p>
+        In this example C2 overlaps the annotated tumor. C1 has no matching
+        tumor annotation. Both marks are model predictions.
+      </p>
+      <p>
+        CRLM-CT-1072. Simpson, A. L., Peoples, J., Creasy, J. M., Fichtinger,
+        G., Gangai, N., Lasso, A., Keshava Murthy, K. N., Shia, J., D'Angelica,
+        M. I., &amp; Do, R. K. G. (2023). Preoperative CT and Survival Data for
+        Patients Undergoing Resection of Colorectal Liver Metastases
+        (Colorectal-Liver-Metastases) (Version 2) [Data set]. The Cancer Imaging
+        Archive.{" "}
+        <a href="https://doi.org/10.7937/QXK2-QG03">
+          https://doi.org/10.7937/QXK2-QG03
+        </a>
+      </p>
+      <p>
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+        Upstream converted and reoriented the CT and generated prediction
+        overlays, measurements and 3D surfaces.
+      </p>
+    </details>
+  ),
+  surface: (signal) => asset("surfaces", signal),
+  async load(signal, progress) {
+    const { dim, spacing, physical, findings } = await (
+      await asset("info", signal)
+    ).json();
+    if (dim.join(",") !== "512,512,240" || !Array.isArray(findings))
+      throw Error("Unexpected example");
+    const size = dim.reduce((a, b) => a * b);
+    let loaded = 0;
+    async function read(name, n) {
+      const reader = (await asset(name, signal)).body.getReader();
+      const dest = new Uint8Array(n);
+      let offset = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        dest.set(value, offset);
+        offset += value.length;
+        loaded += value.length;
+        progress(Math.floor((100 * loaded) / (3 * size)));
+      }
+      if (offset !== n) throw Error("Incomplete example");
+      return dest;
+    }
+    const [pixels, m] = await Promise.all([
+      read("ct", 2 * size),
+      read("layers", size),
+    ]);
+    return {
+      v: { dim, spacing, physical, ct: new Int16Array(pixels.buffer) },
+      m,
+      r: { number: 0, status: "Demo", notes: "", findings },
+    };
+  },
+};
+export default function Trial() {
+  const [busy, setBusy] = useState(true),
+    [failed, fail] = useState(false);
+  useEffect(() => {
+    document.title = "TCIA CT results demo | Upstream";
+  }, []);
+  async function run(work) {
+    setBusy(true);
+    try {
+      await work();
+    } catch (error) {
+      if (error.name !== "AbortError") fail(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (failed)
+    return (
+      <main className="card">
+        <h1>CT example unavailable</h1>
+        <p>The saved TCIA scan could not load on this server.</p>
+        <button onClick={() => location.reload()}>Retry</button>{" "}
+        <a href="/portal/practice/">Open synthetic practice</a> ·{" "}
+        <a href="/portal/">Home</a>
+      </main>
+    );
+  return (
+    <Viewer
+      demo={demo}
+      sid={1072}
+      scans={[{ id: 1072, pid: 0 }]}
+      jobs={[
+        {
+          scan: 1072,
+          study: "Saved AI results",
+          model: "TotalSegmentator 297 + 591 | CPU v2 | nnU-Net 2.6.2",
+        },
+      ]}
+      patient={() => ({ subject: "CRLM-CT" })}
+      busy={busy}
+      run={run}
+      notify={(message) => window.alert(message)}
+      close={() => location.assign("/portal/")}
+    />
+  );
+}

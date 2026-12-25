@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Explore a synthetic liver CT · Upstream</title
+  ><link rel="icon" href="data:," /><style>
+    /*styles*/
+  </style>
+  <header>
+    <a href="/portal/" class="logo">∿ Upstream</a><strong>Demo data</strong
+    ><span>Synthetic • Research only</span><button id="tour">Start tour</button>
+  </header>
+  <main>
+    <section id="guide" hidden aria-label="Guided tour">
+      <div aria-live="polite" id="step"></div>
+      <div class="row">
+        <button id="back">Back</button><button id="next">Next</button
+        ><button id="skip">Skip</button><button id="restart">Restart</button>
+      </div>
+    </section>
+    <div class="row title">
+      <div>
+        <small>INTERACTIVE EXAMPLE</small>
+        <h1>Explore a liver CT</h1>
+      </div>
+      <div class="row">
+        <button id="advanced" aria-pressed="false">Advanced</button
+        ><button id="three" aria-pressed="false">Show 3D</button>
+      </div>
+    </div>
+    <div class="layout">
+      <div>
+        <div id="panes">
+          <section id="axial">
+            <div class="bar">
+              <b>Axial · top view</b><output id="number"></output>
+            </div>
+            <div id="compare">
+              <canvas
+                id="ct"
+                width="352"
+                height="256"
+                aria-label="Synthetic axial slice. Select a candidate using the numbered buttons in the review panel."
+              ></canvas>
+              <div id="divider"></div>
+            </div>
+            <div class="controls">
+              <label
+                >Slice<input type="range" id="slice" min="1" max="160"
+              /></label>
+              <label
+                >Compare<input
+                  type="range"
+                  id="split"
+                  min="0"
+                  max="100"
+                  value="80"
+              /></label>
+              <div class="row">
+                <label
+                  ><input type="checkbox" checked id="liver" />
+                  <i></i>Liver</label
+                ><label
+                  ><input type="checkbox" checked id="lesions" /><i
+                    class="gold"
+                  ></i
+                  >Candidates</label
+                >
+              </div>
+            </div>
+          </section>
+          <section hidden id="surface">
+            <div class="bar"><b>3D liver</b><output id="pose"></output></div>
+            <div id="stage"></div>
+            <div class="controls">
+              <div class="row">
+                <button id="resetCam">Reset camera</button
+                ><button id="front">Front</button><button id="top">Top</button
+                ><button id="side">Side</button>
+              </div>
+              <label
+                >Opacity<input
+                  type="range"
+                  id="opacity"
+                  min="5"
+                  max="95"
+                  value="36" /></label
+              ><label
+                >Clip liver<input
+                  type="range"
+                  id="clip"
+                  min="0"
+                  max="100"
+                  value="0"
+              /></label>
+              <p>
+                Drag to rotate · Scroll to zoom · Right-drag to pan. Clipping
+                removes the front of the liver shell.
+              </p>
+            </div>
+          </section>
+        </div>
+        <p id="fallback" role="status" hidden>
+          3D is unavailable on this device. Continue exploring in 2D.
+        </p>
+        <section id="extra" hidden>
+          <div class="bar">
+            <b>Linked views</b><span>1 × 1 × 1 mm voxels</span>
+          </div>
+          <div class="pair">
+            <label
+              >Coronal · front<canvas width="352" height="160" id="cor"></canvas
+              ><input id="y" type="range" min="0" max="255"
+            /></label>
+            <label
+              >Sagittal · side<canvas width="256" height="160" id="sag"></canvas
+              ><input id="x" type="range" min="0" max="351"
+            /></label>
+          </div>
+          <div class="controls">
+            <label
+              >Window <output id="w"></output
+              ><input
+                id="width"
+                type="range"
+                min="50"
+                max="2000"
+                value="360" /></label
+            ><label
+              >Level <output id="l"></output
+              ><input id="level" type="range" min="-300" max="300" value="55"
+            /></label>
+            <p>
+              Window adjusts contrast. Level changes which tissue appears
+              mid-grey. Click a view to move the crosshair.
+            </p>
+            <button id="measure" aria-pressed="false">
+              Measure on axial slice
+            </button>
+            <output id="distance"></output>
+          </div>
+        </section>
+      </div>
+      <aside>
+        <small>PRACTICE REVIEW</small>
+        <h2>Two candidates</h2>
+        <p>
+          Choose a region to find its slice. These are simulated marks, not
+          model predictions or reference annotations.
+        </p>
+        <div id="list"></div>
+        <p id="count" role="status"></p>
+        <button id="reset">Reset practice</button>
+        <details>
+          <summary>What am I looking at?</summary>
+          <p>
+            A CT scan is a stack of X-ray images. Each slice shows one thin
+            layer. The liver is an organ in the upper abdomen, outlined here in
+            teal.
+          </p>
+          <p>
+            A candidate is an area to look at more closely. Amber marks are
+            examples. Volume describes how much space a region takes up, in
+            millilitres (mL).
+          </p>
+          <p>
+            The divider separates the overlay on the left from the original
+            illustration on the right. R and L refer to the subject's right and
+            left.
+          </p>
+        </details>
+      </aside>
+    </div>
+    <footer>
+      Practice stays in this tab. No files or account required.
+      <div class="row">
+        <a href="/portal/demo/index.html">Classic demo</a
+        ><button id="download">Download offline demo</button>
+      </div>
+    </footer>
+  </main>
+  <script>
+    /*bundle*/
+  </script>
+</html>

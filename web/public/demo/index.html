@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:"
+  />
+  <title>Upstream · Demo data</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0c161b;
+      color: #eff7f6;
+      font: 16px/1.55 system-ui;
+    }
+    header,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header,
+    footer {
+      padding: 18px 4%;
+      background: #15252c;
+    }
+    header strong {
+      font-size: 21px;
+    }
+    b {
+      color: #70dfcf;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      max-width: 1440px;
+      margin: auto;
+    }
+    section,
+    aside {
+      padding: 24px;
+    }
+    aside {
+      background: #112127;
+    }
+    canvas {
+      width: 100%;
+      max-height: 65vh;
+      object-fit: contain;
+      background: #050b0e;
+    }
+    input,
+    select {
+      accent-color: #35c6ae;
+    }
+    input[type="range"] {
+      width: 100%;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      background: #1b343d;
+      border: 1px solid #46616a;
+      border-radius: 7px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    article {
+      border: 1px solid #385057;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+    article.active {
+      border-color: #61cbbd;
+    }
+    p,
+    footer {
+      color: #afc3ca;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    button:hover {
+      background: #24505a;
+    }
+    label {
+      display: block;
+      margin: 10px 0;
+    }
+    @media (max-width: 760px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      section {
+        padding: 12px;
+      }
+    }
+  </style>
+  <header>
+    <strong>Upstream &nbsp; / &nbsp; Research workspace</strong
+    ><b>Demo data · synthetic anatomy</b>
+  </header>
+  <main>
+    <section>
+      <div class="row">
+        <h2>Axial · Phantom 01</h2>
+        <output id="number"></output>
+      </div>
+      <canvas
+        width="600"
+        height="470"
+        aria-label="Illustrative axial phantom with liver and candidate overlays"
+      ></canvas>
+      <input
+        aria-label="Axial slice"
+        id="slice"
+        type="range"
+        min="1"
+        max="64"
+        value="27"
+      />
+      <div class="row">
+        <label><input id="liver" type="checkbox" checked /> Liver</label
+        ><label><input id="lesions" type="checkbox" checked /> Candidates</label
+        ><button id="reset">Reset demo</button>
+      </div>
+    </section>
+    <aside>
+      <b>REVIEW</b>
+      <h2>Two simulated findings</h2>
+      <p>
+        Choose a region to locate it. Change a decision to practice review.
+        Nothing is saved.
+      </p>
+      <div id="cards"></div>
+      <output id="count" aria-live="polite"></output>
+      <p>Illustration only. No inference, uploads or reports.</p>
+    </aside>
+  </main>
+  <footer>
+    Demo data · Generated geometric phantom · No patient images or model
+    predictions
+  </footer>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      ctx = document.querySelector("canvas").getContext("2d");
+    const points = [
+      [187, 179, 27, 16],
+      [237, 222, 41, 9],
+    ];
+    function oval(x, y, w, h, color, angle = 0) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x, y, w, h, angle, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    function draw() {
+      const z = +$("slice").value,
+        k = Math.sqrt(1 - ((z - 32) / 37) ** 2);
+      $("number").textContent = z + " / 64";
+      ctx.fillStyle = "#050b0e";
+      ctx.fillRect(0, 0, 600, 470);
+      oval(300, 240, 264, 197, "#a2a6a7");
+      oval(300, 240, 259, 192, "#494e50");
+      oval(300, 243, 233, 168, "#7c8285");
+      for (const side of [-1, 1]) {
+        oval(300 + side * 60, 347, 45, 43, "#565c60");
+        oval(300 + side * 114, 291, 51, 31, "#b0b3b6", side * 0.4);
+      }
+      oval(300, 329, 39, 31, "#edece8");
+      oval(300, 329, 29, 22, "#9da2a2");
+      oval(304, 278, 17, 17, "#ebebeb");
+      for (let i = 0; i < 10; i++) {
+        let x = 338 + Math.cos(i * 2.4) * Math.sqrt(i) * 35,
+          y = 195 + Math.sin(i * 2.4) * Math.sqrt(i) * 30;
+        oval(x, y, 27, 21, "#aaa");
+        oval(x, y, 20, 14, "#333");
+      }
+      oval(191, 192, 116 * k, 85 * k, "#bcbaba", -0.27);
+      if ($("liver").checked)
+        oval(191, 192, 116 * k, 85 * k, "#2384e47a", -0.27);
+      points.forEach(([x, y, s, r], i) => {
+        const d = r * r - 4 * (s - z) ** 2;
+        $("card" + i).classList.toggle("active", d > 0);
+        if (d > 0)
+          oval(
+            x,
+            y,
+            Math.sqrt(d),
+            Math.sqrt(d),
+            $("lesions").checked ? "#ffb845" : "#797979",
+          );
+      });
+      ctx.font = "16px system-ui";
+      ctx.fillStyle = "#bce3df";
+      ctx.fillText("R", 12, 235);
+      ctx.fillText("L", 575, 235);
+      ctx.fillText("DEMO DATA", 20, 448);
+      $("count").textContent =
+        [...document.querySelectorAll("select")].filter((e) => e.selectedIndex)
+          .length + " of 2 reviewed";
+    }
+    points.forEach(([, , z], i) => {
+      const card = document.createElement("article");
+      card.id = "card" + i;
+      card.innerHTML =
+        "<button>Region " +
+        (i + 1) +
+        " · slice " +
+        z +
+        "</button><label>Decision <select><option>Pending</option><option>Accepted</option><option>Dismissed</option></select></label>";
+      card.querySelector("button").onclick = () => {
+        $("slice").value = z;
+        draw();
+      };
+      $("cards").append(card);
+    });
+    document.oninput = draw;
+    $("reset").onclick = () => {
+      document.querySelectorAll("select").forEach((s) => (s.selectedIndex = 0));
+      $("slice").value = 27;
+      $("lesions").checked = $("liver").checked = true;
+      draw();
+    };
+    draw();
+  </script>
+</html>

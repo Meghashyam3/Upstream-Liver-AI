@@ -1,0 +1,95 @@
+.viewer.results header {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.results header button[aria-label] {
+  padding: 9px;
+  border-radius: 9px;
+}
+.results header button[aria-label]:hover,
+.results header button[aria-pressed="true"] {
+  background: #dcf4ef;
+  color: #124941;
+}
+.results :focus-visible {
+  outline: 3px solid #087870;
+  outline-offset: 2px;
+}
+.results .black :focus-visible {
+  outline-color: #8cf2de;
+}
+.results dialog {
+  border: 1px solid #c8d6dc;
+  border-radius: 16px;
+  padding: 24px;
+  max-width: min(90vw, 420px);
+  color: #152b38;
+  background: white;
+  margin: auto;
+}
+.results dialog::backdrop {
+  background: #071521ac;
+}
+.results dialog p {
+  line-height: 1.65;
+  margin: 14px 0;
+}
+.results.full {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: white;
+  overflow: auto;
+}
+.results .desk [hidden] {
+  display: none;
+}
+.results .meshPane {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+.results .split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+}
+.results .split .surface-status {
+  max-height: 40%;
+  overflow: auto;
+}
+.results .tools button.on {
+  box-shadow: inset 0 -2px #62d6c3;
+  color: white;
+}
+.results .desk aside:last-child {
+  border-left: 1px solid #dce5eb;
+}
+.results .candidates button[aria-pressed="true"]:first-child {
+  box-shadow: inset 3px 0 #138577;
+}
+.results .tools {
+  padding: 6px 9px;
+}
+@media (min-width: 1051px) {
+  .results.compact .desk {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+@media (max-width: 1050px) {
+  .results.compact .desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .results .split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .results .black:has(.split) {
+    height: 125dvh;
+  }
+  .results header {
+    padding: 8px;
+  }
+}

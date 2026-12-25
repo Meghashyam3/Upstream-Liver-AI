@@ -1,0 +1,34 @@
+services:
+  backend:
+    environment:
+      ALLOW_REGISTRATION: "0"
+    ports: !reset []
+    restart: unless-stopped
+  frontend:
+    profiles: ["fallback"]
+  gateway:
+    networks: [default, edge]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN}
+    ports: ["443:443","80:80"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    depends_on:
+      backend:
+        condition: service_healthy
+  redis:
+    restart: unless-stopped
+  storage:
+    restart: unless-stopped
+  db:
+    restart: unless-stopped
+networks:
+  default:
+    internal: true
+  edge: {}
+volumes:
+  certificates:
+

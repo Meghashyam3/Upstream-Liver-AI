@@ -1,0 +1,147 @@
+name: upstream-clinical-stack
+
+x-backend: &backend
+  image: upstream-clinical-backend
+  build:
+    context: .
+    target: backend
+    args:
+      PYTORCH_INDEX_URL: ${PYTORCH_INDEX_URL:-https://download.pytorch.org/whl/cpu}
+  environment: &backend-environment
+    DATABASE_URL: postgresql+psycopg2://oncology:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@db:5432/oncology_db
+    REDIS_URL: redis://redis:6379/0
+    SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+    S3_ENDPOINT_URL: http://storage:8333
+    S3_BUCKET: ${S3_BUCKET:?Set S3_BUCKET in .env}
+    AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?Set AWS_ACCESS_KEY_ID in .env}
+    AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?Set AWS_SECRET_ACCESS_KEY in .env}
+    AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+    INFERENCE_NIFTI_TRAINING_ORIENTATION: ${INFERENCE_NIFTI_TRAINING_ORIENTATION:-0}
+    CLASSIFIER_TEMPERATURE: ${CLASSIFIER_TEMPERATURE:-1}
+    ADMIN_USER_IDS: "${ADMIN_USER_IDS:-}"
+    READ_ONLY_USER_IDS: "${READ_ONLY_USER_IDS:-}"
+    ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-1}
+    PYTHONPATH: /app:/app/src
+    OMP_NUM_THREADS: ${INFERENCE_CPU_THREADS:-2}
+    MKL_NUM_THREADS: ${INFERENCE_CPU_THREADS:-2}
+
+services:
+  frontend:
+    image: upstream-clinical-frontend
+    build:
+      context: .
+      target: frontend
+    command: ["streamlit", "run", "app/main.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+    environment:
+      API_URL: http://backend:8000
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8501}:8501"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  backend:
+    mem_limit: ${API_MEMORY:-6g}
+    <<: *backend
+    command: ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+      - "127.0.0.1:${PORTAL_PORT:-3000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  worker:
+    mem_limit: ${WORKER_MEMORY:-12g}
+    <<: *backend
+    restart: unless-stopped
+    cpus: ${WORKER_CPUS:-4}
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.monitor"]
+      interval: 45s
+      timeout: 10s
+      retries: 3
+    environment:
+      <<: *backend-environment
+      MODEL_SCORES: "${MODEL_SCORES:-0}"
+      TOTALSEG_LIVER_MODEL_DIR: /models/liver
+      TOTALSEG_LESION_MODEL_DIR: /models/totalseg
+      OMP_NUM_THREADS: ${INFERENCE_CPU_THREADS:-4}
+      MKL_NUM_THREADS: ${INFERENCE_CPU_THREADS:-4}
+      nnUNet_compile: "false"
+    command: ["celery", "-A", "app.worker:celery_app", "worker", "--pool=solo", "--concurrency=1", "--loglevel=INFO"]
+    volumes:
+      - ${TOTALSEG_MODEL_PATH:-./weights/591}:/models/totalseg:ro
+      - ${TOTALSEG_LIVER_MODEL_PATH:-./weights/297}:/models/liver:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  dicom:
+    <<: *backend
+    profiles: ["dicom"]
+    command: ["python", "-m", "app.dicom_listener"]
+    ports:
+      - "127.0.0.1:${DICOM_PORT:-11112}:11112"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  redis:
+    image: redis:alpine@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0
+    volumes:
+      - redis_data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  db:
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    environment:
+      POSTGRES_DB: oncology_db
+      POSTGRES_USER: oncology
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oncology -d oncology_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  storage:
+    extends:
+      file: compose.storage.yaml
+      service: storage
+    ports: !reset []
+    volumes:
+      - object_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  redis_data:
+  postgres_data:
+    name: ${POSTGRES_VOLUME:-upstream-clinical-stack-postgres}
+  object_data:
+    name: ${OBJECT_STORAGE_VOLUME:-upstream-clinical-stack-objects}
