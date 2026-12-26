@@ -63,7 +63,14 @@ jobs:
           npm audit --prefix web --audit-level=high || failed=1
           for target in frontend backend; do
             sed 's/+cpu$//' "requirements.$target.lock" > requirements.audit
-            pip-audit --no-deps --disable-pip -r requirements.audit || failed=1
+            # Only the stripped Docker builds qualify for this ImageMath exception.
+            audit_args=()
+            if grep -Fqx "pillow==13.0.0" requirements.audit; then
+              docker run --rm --network none "upstream:$target" python -c "from PIL import Image; import importlib.util as u; assert Image.__version__ == '13.0.0' and u.find_spec('PIL._imagingmath') is None"
+              echo "::notice::CVE-2026-137940 excluded only after verifying Pillow arithmetic module is absent from $target"
+              audit_args+=(--ignore-vuln CVE-2026-137940)
+            fi
+            pip-audit --no-deps --disable-pip -r requirements.audit "${audit_args[@]}" || failed=1
             trivy image --severity HIGH,CRITICAL --exit-code 1 "upstream:$target" || failed=1
           done
           exit "$failed"

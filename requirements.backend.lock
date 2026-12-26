@@ -24,7 +24,7 @@ cycler==0.12.1
 dynamic_network_architectures==0.4.2
 einops==0.8.2
 fastapi==0.168.0
-filelock==4.2.4
+filelock==4.7.0
 fonttools==4.69.1
 fpdf2==2.9.0
 fsspec==2026.9.0
@@ -89,7 +89,7 @@ scikit-image==0.26.0
 scikit-learn==1.10.0
 scipy==1.18.1
 seaborn==0.13.2
-setuptools==78.1.0
+setuptools==84.2.1
 simpleitk==2.5.8
 six==1.17.0
 SQLAlchemy==2.1.10
