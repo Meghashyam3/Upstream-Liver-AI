@@ -1,4 +1,4 @@
-"""Loopback static fixture for CI. Only serves the exported portal."""
+"""Serve the precomputed demo locally without the inference services."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit

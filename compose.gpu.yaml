@@ -1,7 +1,0 @@
-services:
-  worker:
-    image: upstream-clinical-worker-gpu
-    build:
-      args:
-        PYTORCH_INDEX_URL: ${CUDA_PYTORCH_INDEX_URL:?Set the PyTorch CUDA wheel index in .env}
-    gpus: all

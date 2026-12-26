@@ -3,11 +3,8 @@
 !app/*.py
 !src/
 !src/*.py
-!src/models/
-!src/models/*.py
 !.streamlit/
 !.streamlit/config.toml
-!requirements.txt
 !requirements.*.lock
 !Dockerfile
 !web/
