@@ -643,7 +643,7 @@ export default function Viewer({
       <header>
         <button onClick={() => leave() && close()}>
           <ChevronLeft />
-          {demo ? "Home" : "Studies"}
+          {demo?.project ? "GitHub" : demo ? "Home" : "Studies"}
         </button>
         <b>
           {person.subject} · #{sid}
@@ -688,8 +688,8 @@ export default function Viewer({
             <button className="outline" onClick={() => location.reload()}>
               Reset demo
             </button>
-            <a className="primary" href="/portal/sign-in/">
-              Sign in
+            <a className="primary" href={demo.project ? demo.project + "#run-the-full-workspace" : "/portal/sign-in/"}>
+              {demo.project ? "Run locally" : "Sign in"}
             </a>
           </>
         )}
@@ -1169,8 +1169,8 @@ export default function Viewer({
             </select>
             <p>
               {demo ? (
-                <a href="/portal/practice/">
-                  Synthetic practice and offline demo
+                <a href={demo.project ? demo.project + "#data-and-model-credits" : "/portal/practice/"}>
+                  {demo.project ? "Data and model credits" : "Synthetic practice and offline demo"}
                 </a>
               ) : (
                 date(rev.created)

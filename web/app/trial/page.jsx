@@ -2,9 +2,12 @@
 import { useEffect, useState } from "react";
 import Viewer from "../viewer";
 
+const standalone = process.env.NEXT_PUBLIC_DEMO_ONLY === "1";
+const project = "https://github.com/Meghashyam3/Upstream-Liver-AI";
+
 async function asset(name, signal) {
   const response = await fetch(
-    "/portal/crlm-1072/" + name + (name === "info" ? ".json" : ".bin"),
+    (standalone ? "./crlm-1072/" : "/portal/crlm-1072/") + name + (name === "info" ? ".json" : ".bin"),
     {
       signal,
       credentials: "omit",
@@ -18,6 +21,7 @@ async function asset(name, signal) {
     : new Response(response.body.pipeThrough(new DecompressionStream("gzip")));
 }
 const demo = {
+  project: standalone ? project : null,
   initialCandidate: 2,
   credits: (
     <details>
@@ -102,7 +106,7 @@ export default function Trial() {
         <p>The saved TCIA scan could not load on this server.</p>
         <button onClick={() => location.reload()}>Retry</button>{" "}
         <a href="/portal/practice/">Open synthetic practice</a> ·{" "}
-        <a href="/portal/">Home</a>
+        <a href={demo.project || "/portal/"}>{standalone ? "GitHub" : "Home"}</a>
       </main>
     );
   return (
@@ -121,7 +125,7 @@ export default function Trial() {
       busy={busy}
       run={run}
       notify={(message) => window.alert(message)}
-      close={() => location.assign("/portal/")}
+      close={() => location.assign(demo.project || "/portal/")}
     />
   );
 }

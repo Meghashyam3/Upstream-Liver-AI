@@ -4,7 +4,7 @@
 
 Upstream is a self-hosted research workspace for liver CT analysis. It runs two pretrained TotalSegmentator models on a CPU and turns their predictions into a list of regions a reviewer can inspect, measure, correct or dismiss. Anyone can explore a real example without an account, a GPU or a scan of their own.
 
-[Explore the demo](#explore-a-scan-without-an-account) · [How it works](#how-a-scan-becomes-a-review) · [Compare tools](#how-upstream-compares) · [Run locally](#run-the-full-workspace)
+[**Try Demo**](https://meghashyam3.github.io/Upstream-Liver-AI/) · [How it works](#how-a-scan-becomes-a-review) · [Compare tools](#how-upstream-compares) · [Run locally](#run-the-full-workspace)
 
 > **Research use only.** The models can miss lesions and flag healthy tissue. A highlighted region is a prediction, not a diagnosis. Results require independent review.
 
@@ -40,7 +40,13 @@ The project’s contribution is the workflow around the models. We have not esta
 
 ## Explore a scan without an account
 
-The bundled example opens a precomputed CT study. It needs no model weights, database, or upload. Use Node.js 22, npm and Python 3. Run these commands from the repository root.
+[**Try Demo**](https://meghashyam3.github.io/Upstream-Liver-AI/) opens a real, precomputed liver CT study in your browser. No login, installation or upload is required. The initial download is about 55 MB. To analyze your own scans, [run the full workspace locally](#run-the-full-workspace).
+
+Select **C2** to see a prediction overlapping the annotated tumor. **C1** has no matching annotation. Toggle overlays, browse linked axial, coronal and sagittal slices, or rotate the 3D reconstruction. Practice decisions stay in the browser. This single case illustrates a review workflow and cannot establish accuracy.
+
+### Optional local preview
+
+With Node.js 22, npm and Python 3 installed, run these commands from the repository root.
 
 ```sh
 npm --prefix web ci --legacy-peer-deps
@@ -48,9 +54,7 @@ npm --prefix web run build
 python scripts/run_demo.py
 ```
 
-Open [Try demo](http://127.0.0.1:3000/portal/trial/) in a modern browser. Port 3000 must be available. Stop the preview with Ctrl+C before starting the full stack. The preview server only serves the static site and simulated session responses.
-
-Select **C2** to see a prediction overlapping the annotated tumor. **C1** has no matching annotation. Toggle overlays, browse linked axial, coronal and sagittal slices, or rotate the 3D reconstruction. Practice decisions stay in the browser. This single case illustrates a review workflow and cannot establish accuracy.
+Leave the terminal open and visit `http://127.0.0.1:3000/portal/trial/` in your browser. This address works only while the preview is running on port 3000. Stop the preview with Ctrl+C before starting the full stack. The preview server only serves the static site and simulated session responses.
 
 ## Run the full workspace
 
@@ -72,7 +76,7 @@ Clone into a short, writable folder on a Windows x64 PC. Avoid cloud-synced fold
 .\setup.bat
 ```
 
-First launch requires internet and several GB of disk space. Setup installs portable Python and Node, builds the portal and downloads or verifies both CPU models. When the website opens, try the public demo or register, add a subject and upload a de-identified CT.
+First launch requires internet and several GB of disk space. Setup installs portable Python and Node, builds the portal and downloads or verifies both CPU models. When the website opens, try the bundled demo or register, add a subject and upload a de-identified CT.
 
 | Command | Behavior |
 | --- | --- |
