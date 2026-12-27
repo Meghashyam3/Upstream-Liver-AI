@@ -42,7 +42,7 @@ The project’s contribution is the workflow around the models. We have not esta
 
 [**Try Demo**](https://meghashyam3.github.io/Upstream-Liver-AI/) opens a real, precomputed liver CT study in your browser. No login, installation or upload is required. The initial download is about 55 MB. To analyze your own scans, [run the full workspace locally](#run-the-full-workspace).
 
-Select **C2** to see a prediction overlapping the annotated tumor. **C1** has no matching annotation. Toggle overlays, browse linked axial, coronal and sagittal slices, or rotate the 3D reconstruction. Practice decisions stay in the browser. This single case illustrates a review workflow and cannot establish accuracy.
+Select **C2** to see a prediction overlapping the annotated tumor. **C1** has no matching annotation. Toggle overlays, browse linked axial, coronal and sagittal slices, or rotate the 3D reconstruction. Choose **Download report** for a PDF of the saved revision. To try a review, accept or dismiss candidates, edit a mask, then select **Save draft**. Saving mask edits recalculates candidates and resets their decisions. **Finalize review** locks that revision. Reopen it to create a new one. **Saved exports** includes NIfTI masks, CSV, JSON, derived DICOM and the complete ZIP. Demo revisions stay in the current browser tab and survive reloads. **Reset demo** clears them. This single case illustrates a review workflow and cannot establish accuracy.
 
 ### Optional local preview
 

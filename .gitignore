@@ -65,6 +65,8 @@ storageState.json
 !/web/public/crlm-1072/layers.bin
 !/web/public/crlm-1072/surfaces.bin
 !/web/public/crlm-1072/info.json
+!/web/public/crlm-1072/manifest.json
+!/web/public/crlm-1072/headers.zip
 
 # Local environments, tools and generated files
 venv/

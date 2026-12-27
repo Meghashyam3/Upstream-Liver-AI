@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { review } from "./review";
 import Viewer from "../viewer";
 
 const standalone = process.env.NEXT_PUBLIC_DEMO_ONLY === "1";
@@ -7,7 +8,9 @@ const project = "https://github.com/Meghashyam3/Upstream-Liver-AI";
 
 async function asset(name, signal) {
   const response = await fetch(
-    (standalone ? "./crlm-1072/" : "/portal/crlm-1072/") + name + (name === "info" ? ".json" : ".bin"),
+    (standalone ? "./crlm-1072/" : "/portal/crlm-1072/") +
+      name +
+      (name === "info" ? ".json" : ".bin"),
     {
       signal,
       credentials: "omit",
@@ -22,13 +25,16 @@ async function asset(name, signal) {
 }
 const demo = {
   project: standalone ? project : null,
+  ...review,
+  root: standalone ? "./" : "/portal/",
+  worker: standalone ? "./edit-worker.js" : "/portal/edit-worker.js",
   initialCandidate: 2,
   credits: (
     <details>
       <summary>Scan credits and license</summary>
       <p>
-        In this example C2 overlaps the annotated tumor. C1 has no matching
-        tumor annotation. Both marks are model predictions.
+        In the original AI revision, C2 overlaps the annotated tumor. C1 has no
+        matching tumor annotation. Both marks are model predictions.
       </p>
       <p>
         CRLM-CT-1072. Simpson, A. L., Peoples, J., Creasy, J. M., Fichtinger,
@@ -76,10 +82,12 @@ const demo = {
       read("ct", 2 * size),
       read("layers", size),
     ]);
+    const list = review.init(m, findings, { dim, spacing });
     return {
+      list,
       v: { dim, spacing, physical, ct: new Int16Array(pixels.buffer) },
-      m,
-      r: { number: 0, status: "Demo", notes: "", findings },
+      m: review.restore(list[0]),
+      r: list[0],
     };
   },
 };
@@ -94,7 +102,15 @@ export default function Trial() {
     try {
       await work();
     } catch (error) {
-      if (error.name !== "AbortError") fail(true);
+      if (error.name !== "AbortError") {
+        if (
+          error.message === "Example unavailable" ||
+          !document.querySelector(".desk")
+        )
+          fail(true);
+        else
+          window.alert(error.message || "Unable to complete this demo action.");
+      }
     } finally {
       setBusy(false);
     }
@@ -105,8 +121,10 @@ export default function Trial() {
         <h1>CT example unavailable</h1>
         <p>The saved TCIA scan could not load on this server.</p>
         <button onClick={() => location.reload()}>Retry</button>{" "}
-        <a href="/portal/practice/">Open synthetic practice</a> ·{" "}
-        <a href={demo.project || "/portal/"}>{standalone ? "GitHub" : "Home"}</a>
+        {!standalone && <a href="/portal/practice/">Open synthetic practice</a>}{" "}
+        <a href={demo.project || "/portal/"}>
+          {standalone ? "GitHub" : "Home"}
+        </a>
       </main>
     );
   return (
@@ -118,7 +136,17 @@ export default function Trial() {
         {
           scan: 1072,
           study: "Saved AI results",
-          model: "TotalSegmentator 297 + 591 | CPU v2 | nnU-Net 2.6.2",
+          model: demo.manifest.model,
+          configuration: demo.manifest.settings,
+          manifest:
+            "5a45e364f6e092b5d5502fa3c14157a4da7f5930c712be0e599084449dad9cba",
+          started: demo.manifest.started_utc.slice(0, -1),
+          updated: new Date(
+            Date.parse(demo.manifest.started_utc) +
+              1000 * demo.manifest.processing_seconds,
+          )
+            .toISOString()
+            .slice(0, -1),
         },
       ]}
       patient={() => ({ subject: "CRLM-CT" })}

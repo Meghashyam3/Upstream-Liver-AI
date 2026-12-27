@@ -55,7 +55,7 @@ export function packed(strokes) {
   }
   return edits;
 }
-export async function operation(op, vol, mask, axis, pos, bit, lo, hi) {
+export async function operation(op, vol, mask, axis, pos, bit, lo, hi, workerUrl = "/portal/edit-worker.js") {
   const { w, h, sx, sy, index } = plane(vol, axis, pos);
   const input = new Uint8Array(w * h),
     ct = new Int16Array(w * h);
@@ -65,7 +65,7 @@ export async function operation(op, vol, mask, axis, pos, bit, lo, hi) {
       input[y * w + x] = Boolean(mask[i] & bit);
       ct[y * w + x] = vol.ct[i];
     }
-  const worker = new Worker("/portal/edit-worker.js");
+  const worker = new Worker(workerUrl);
   try {
     const result = await new Promise((resolve, reject) => {
       worker.onmessage = (e) => resolve(e.data);

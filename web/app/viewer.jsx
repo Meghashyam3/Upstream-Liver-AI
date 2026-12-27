@@ -1,6 +1,6 @@
 import "./results.css";
 import { pickFinding } from "./pick";
-import { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import {
   PanelLeft,
   Maximize,
@@ -177,6 +177,7 @@ export default function Viewer({
   const latest = rev && rev.number === history[0].number;
   const locked = latest && rev.status === "Finalized" && !reopened;
   const readonly = readOnly || !latest || locked;
+  const revisedSurface = useCallback((signal) => demo.revisedSurface(rev, signal), [demo, rev]);
   const split = view === "Split";
   const showMesh = (split || view === "3D") && !strokes.length && !other;
   useEffect(() => {
@@ -203,7 +204,6 @@ export default function Viewer({
   }, [strokes.length, view, split]);
 
   const dirty =
-    !demo &&
     rev &&
     (JSON.stringify(marks) !== JSON.stringify(rev.marks || []) ||
       notes !== rev.notes ||
@@ -214,7 +214,10 @@ export default function Viewer({
   function persist(values) {
     D(values);
     if (demo) {
-      setSync("Practice only - reset clears changes");
+      try {
+        demo.persist(values);
+        setSync("Decisions backed up in this tab");
+      } catch (error) { setSync(error.message); }
       return;
     }
     const path = "/studies/" + sid + "/" + rev.number + "/decisions";
@@ -231,13 +234,13 @@ export default function Viewer({
     );
   const change = (k, v) => F((prev) => ({ ...prev, [k]: v }));
   async function select(r, v, loaded) {
-    const mask = loaded || (await layers(sid, r.number));
+    const mask = loaded || (demo ? demo.restore(r) : await layers(sid, r.number));
     L(mask);
     cacheMesh(view === "3D" || split ? sid + "/" + r.number : null);
     reopen(false);
     R(r);
     const url = new URL(location.href);
-    if (url.searchParams.has("study") || url.searchParams.has("sid")) {
+    if (!demo && (url.searchParams.has("study") || url.searchParams.has("sid"))) {
       url.searchParams.set("revision", String(r.number));
       window.history.replaceState(null, "", url);
     }
@@ -256,7 +259,7 @@ export default function Viewer({
         r.findings[0]?.point ||
         v.dim.map((n) => n >> 1),
     );
-    I(demo?.initialCandidate ?? null);
+    I(demo ? (r.findings.find(f => f.id === demo.initialCandidate)?.id ?? r.findings[0]?.id ?? null) : null);
     T("Locate");
   }
   useEffect(() => {
@@ -265,9 +268,9 @@ export default function Viewer({
     percent(0);
     run(async () => {
       if (demo) {
-        const { v, m, r } = await demo.load(ctrl.signal, percent);
+        const { v, m, r, list } = await demo.load(ctrl.signal, percent);
         if (ctrl.signal.aborted) return;
-        H([r]);
+        H(list);
         V(v);
         await select(r, v, m);
         return;
@@ -338,9 +341,16 @@ export default function Viewer({
     return () => clearInterval(timer);
   }, [rev, readonly]);
   function save(finalize) {
-    if (demo) return;
     if (finalize && !confirm("Finalize this reviewed mask and report?")) return;
     run(async () => {
+      if (demo) {
+        const list = demo.save(rev, vol, mask, strokes.length > 0, decisions,
+          notes, marks, finalize, elapsed.current);
+        H(list);
+        await select(list[0],vol);
+        setSync(finalize ? "Finalized in this tab" : "Draft saved in this tab");
+        return;
+      }
       await pending.current;
       await api("/studies/" + sid, {
         base: rev.number,
@@ -394,7 +404,7 @@ export default function Viewer({
       return notify("Check the HU range.");
     const axis = Math.max(0, ["Axial", "Coronal", "Sagittal"].indexOf(view));
     run(async () => {
-      const edit = await operation(op, vol, mask, axis, pos, bit, +low, +high);
+      const edit = await operation(op, vol, mask, axis, pos, bit, +low, +high, demo?.worker);
       if (!edit.delta.length) notify("No changes on this slice.");
       record(edit);
     });
@@ -685,7 +695,12 @@ export default function Viewer({
         )}
         {demo && (
           <>
-            <button className="outline" onClick={() => location.reload()}>
+            {rev && <button className="outline" disabled={busy || !!dirty}
+              title={dirty ? "Save your draft before downloading" : "Download the current revision"}
+              onClick={() => run(() => demo.download("report", demo, rev, vol, mask, job))}>
+              <Download /> Download report
+            </button>}
+            <button className="outline" disabled={busy} onClick={demo.reset}>
               Reset demo
             </button>
             <a className="primary" href={demo.project ? demo.project + "#run-the-full-workspace" : "/portal/sign-in/"}>
@@ -693,7 +708,7 @@ export default function Viewer({
             </a>
           </>
         )}
-        {rev && !readonly && !demo && (
+        {rev && !readonly && (
           <>
             <button
               className="outline"
@@ -948,7 +963,7 @@ export default function Viewer({
                   <button
                     onClick={() =>
                       run(() =>
-                        download(
+                        demo ? demo.download("manifest", demo, rev, vol, mask, job) : download(
                           "/jobs/" + job.id + "/manifest",
                           "manifest.json",
                         ),
@@ -1023,7 +1038,7 @@ export default function Viewer({
               {meshKey === sid + "/" + rev.number && (
                 <div className="meshPane" hidden={!showMesh}>
                   <Volume
-                    sample={demo?.surface}
+                    sample={demo && rev.patch ? revisedSurface : demo?.surface}
                     active={showMesh}
                     key={sid + "-" + rev.number}
                     sid={sid}
@@ -1135,8 +1150,7 @@ export default function Viewer({
             {demo && (
               <p>
                 Blue shows the liver. Orange marks possible lesions. Select a
-                candidate to locate it in all three views. Changes stay in this
-                tab.
+                candidate to locate it in all three views. Save a draft to keep edits in this tab. Reset clears all demo revisions.
               </p>
             )}
             {(locked || reopened) && (
@@ -1146,13 +1160,12 @@ export default function Viewer({
               </p>
             )}
             <select
-              disabled={!!demo}
+              disabled={!!demo && (busy || history.length < 2)}
               aria-label="Revision"
               value={rev.number}
               onChange={(e) => {
                 if (leave())
-                  !demo &&
-                    run(() =>
+                  run(() =>
                       select(
                         history.find((r) => r.number === +e.target.value),
                         vol,
@@ -1175,7 +1188,7 @@ export default function Viewer({
               ) : (
                 date(rev.created)
               )}{" "}
-              {rev.number ? "· Reviewer " + rev.author : ""}
+              {rev.number ? demo ? "· Local review" : "· Reviewer " + rev.author : ""}
             </p>
             <small role="status">{sync}</small>
             {rev.metrics?.lesion_dice != null && (
@@ -1216,7 +1229,7 @@ export default function Viewer({
             {strokes.length ? (
               <p>
                 {demo
-                  ? "Undo mask changes or reset the demo to restore candidates and 3D."
+                  ? "Save a draft to recalculate candidates, reset decisions and refresh 3D."
                   : "Save corrections to recalculate candidates and reset decisions."}
               </p>
             ) : (
@@ -1235,12 +1248,7 @@ export default function Viewer({
                 </div>
               </>
             )}
-            {!demo && (
-              <p>
-                Dismissed candidates stay in history and are excluded from new
-                lesion exports.
-              </p>
-            )}
+            <p>Dismissed candidates stay in history and are excluded from new lesion exports.</p>
             {marks.length > 0 && (
               <button
                 disabled={readonly}
@@ -1261,7 +1269,7 @@ export default function Viewer({
                 />
               </label>
             </details>
-            {!readOnly && !demo && (
+            {!readOnly && (
               <details id="saved-exports" open={exporting || undefined}>
                 <summary>Saved exports</summary>
                 <p>
@@ -1290,7 +1298,7 @@ export default function Viewer({
                     key={k}
                     onClick={() =>
                       run(() =>
-                        download(
+                        demo ? demo.download(k, demo, rev, vol, mask, job) : download(
                           "/studies/" + sid + "/" + rev.number + "/" + k,
                           person.subject +
                             "_study" +
