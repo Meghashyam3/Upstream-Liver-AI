@@ -105,7 +105,8 @@ def dispatch(db, j):
     jid = j.id
     db.commit()
     try:
-        celery_app.send_task("workspace.analyze", args=[jid], task_id=jid, retry=False)
+        if not os.getenv("UPSTREAM_LOCAL_DIR"):
+            celery_app.send_task("workspace.analyze", args=[jid], task_id=jid, retry=False)
     except Exception:
         db.query(Job).filter_by(id=jid, state="queued").update(
             dict(state="failed", stage="Queue unavailable. Retry.")

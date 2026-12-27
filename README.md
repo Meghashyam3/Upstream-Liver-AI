@@ -64,7 +64,28 @@ The authenticated application supports NIfTI and DICOM intake, queued CPU infere
 | PyTorch and nnU-Net | CPU liver localization and lesion segmentation |
 | SeaweedFS | S3-compatible storage for uploads and results |
 
-### Required files
+### Windows quick start
+
+Clone into a short, writable folder on a Windows x64 PC. Avoid cloud-synced folders because the app stores studies and credentials locally. In PowerShell at the repository root run
+
+```powershell
+.\setup.bat
+```
+
+First launch requires internet and several GB of disk space. Setup installs portable Python and Node, builds the portal and downloads or verifies both CPU models. When the website opens, try the public demo or register, add a subject and upload a de-identified CT.
+
+| Command | Behavior |
+| --- | --- |
+| `.\setup.bat` | First launch uses a running Linux Docker engine with Compose if available, otherwise native Windows. Later launches reuse the last successful mode. |
+| `.\setup.bat --docker` | Uses a dedicated Compose project. Start Docker Desktop first. |
+| `.\setup.bat --native` | Uses SQLite, local files and a single CPU worker. No Docker required. |
+| `.\setup.bat --stop` | Stops both managed modes and preserves data. Add `--native` or `--docker` to stop just one. Finish active jobs first. |
+
+Add `--no-browser` to print the local URL without opening it. The default port is 3000. Setup selects another available port if necessary. Each mode has separate accounts and studies. Native sessions expire on shutdown. Native mode supports browser DICOM upload and omits the optional network receiver and legacy Streamlit service.
+
+Keep `.upstream` private and in place. It holds generated credentials, native studies, logs and the Docker project identity. Back up Docker volumes separately. For native startup failures see `.upstream/native.log`. If PyTorch reports missing runtime DLLs, install Microsoft's Visual C++ x64 runtime.
+
+### Manual Docker setup
 
 Both pretrained models download directly from TotalSegmentator. Use Python 3.11+ and allow about 341 MiB of downloads. No custom checkpoint or credentials are needed for the models.
 

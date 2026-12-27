@@ -99,3 +99,5 @@ test-results/
 .DS_Store
 Thumbs.db
 /old_main.py
+
+/.upstream/

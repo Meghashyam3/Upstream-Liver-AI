@@ -30,7 +30,8 @@ def recover_interrupted(**kwargs):
             Path("/tmp/upstream-alive").touch()
             time.sleep(25)
 
-    threading.Thread(target=heartbeat, daemon=True).start()
+    if not os.getenv("UPSTREAM_LOCAL_DIR"):
+        threading.Thread(target=heartbeat, daemon=True).start()
     # One worker per deployment. Interrupted processes cannot still own the job.
     with SessionLocal() as db:
         for j in (
@@ -73,6 +74,8 @@ def infer(root, db, jid):
     try:
         while proc.poll() is None:
             try:
+                if os.getenv("UPSTREAM_LOCAL_DIR") and (Path(os.environ["UPSTREAM_LOCAL_DIR"]).parent / "stop").exists():
+                    raise RuntimeError("Local worker stopped")
                 proc.wait(3)
             except subprocess.TimeoutExpired:
                 message = stage.read_text() if stage.exists() else ""
@@ -81,7 +84,10 @@ def infer(root, db, jid):
             raise RuntimeError("Model process failed")
     finally:
         if proc.poll() is None:
-            os.killpg(proc.pid, signal.SIGKILL)
+            if os.name == "nt":
+                proc.kill()
+            else:
+                os.killpg(proc.pid, signal.SIGKILL)
             proc.wait()
 
 
@@ -127,6 +133,8 @@ def analyze(jid):
                     lesion_slices=result["lesion_positive_slices"],
                     total_lesion_volume=float(lesion.sum()),
                 )
+                if os.getenv("UPSTREAM_LOCAL_DIR"):
+                    checkpoint(db, jid, "Generating report")
                 db.add(scan)
                 db.flush()
                 for k in result["suspicious_slices"]:
@@ -152,8 +160,9 @@ def analyze(jid):
                     )
                     buf.seek(0)
                     put(key, buf)
-                with SessionLocal() as progress:
-                    checkpoint(progress, jid, "Generating report")
+                if not os.getenv("UPSTREAM_LOCAL_DIR"):
+                    with SessionLocal() as progress:
+                        checkpoint(progress, jid, "Generating report")
                 j.model = result["model"]
                 view = canonical(raw, img.affine)
                 viewkey = f"cache/{scan.id}-ct.gz"

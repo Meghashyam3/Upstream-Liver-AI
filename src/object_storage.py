@@ -13,6 +13,9 @@ from botocore.exceptions import ClientError
 
 @lru_cache
 def client():
+    if directory := os.getenv("UPSTREAM_LOCAL_DIR"):
+        from app.local_storage import LocalStorage
+        return LocalStorage(directory)
     endpoint = os.getenv("S3_ENDPOINT_URL") or None
     config = Config(
         s3={"addressing_style": "path" if endpoint else "auto"},

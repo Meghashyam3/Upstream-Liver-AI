@@ -39,7 +39,7 @@ DATABASE_URL: str = os.getenv(
 )
 
 if "sqlite" in DATABASE_URL:
-    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False, "timeout": 60})
 else:
     # PostgreSQL / other databases: use connection pooling for Celery concurrency
     engine = create_engine(DATABASE_URL, pool_size=10, max_overflow=20)

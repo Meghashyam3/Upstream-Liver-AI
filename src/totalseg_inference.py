@@ -46,7 +46,7 @@ def predict_on_source_grid(predictor, source, scan, output, score_path=None):
             nib.orientations.io_orientation(canonical.affine),nib.orientations.io_orientation(scan.affine)))
         np.save(score_path,native.astype(np.float32))
     reader.write_seg(labels, str(output), properties)
-    prediction = nib.load(output)
+    prediction = nib.load(output, mmap=False)
     if prediction.shape != scan.shape or not np.allclose(
         prediction.affine, scan.affine, rtol=0, atol=1e-4,
     ):

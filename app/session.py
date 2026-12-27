@@ -6,7 +6,11 @@ from urllib.parse import urlsplit
 from fastapi import HTTPException
 from redis import Redis
 
-store = Redis.from_url(os.environ.get("REDIS_URL","redis://redis:6379/0"),socket_timeout=3)
+if os.getenv("UPSTREAM_LOCAL_DIR"):
+    from fakeredis import FakeRedis
+    store = FakeRedis()
+else:
+    store = Redis.from_url(os.environ.get("REDIS_URL","redis://redis:6379/0"),socket_timeout=3)
 IDLE = 1800
 COOKIE = "upstream_session"
 
